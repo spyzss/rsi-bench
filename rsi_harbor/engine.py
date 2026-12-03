@@ -233,17 +233,28 @@ class LLMMetaEvolver(BaseMetaEvolver):
             temperature=0.2,
             json_mode=True,
         )
-        parsed = extract_json_object(
-            completion.content,
-            required_keys=("version", "parent_version", "global_guardrails", "domains", "changelog"),
-        )
-        parsed["version"] = current.version + 1
-        parsed["parent_version"] = current.version
-        if set(parsed["domains"].keys()) != set(current.domains.keys()):
-            raise ValueError(
-                f"LLMMetaEvolver domain keys mismatch: expected {sorted(current.domains)}, got {sorted(parsed['domains'])}"
+        # A malformed reply (bad JSON, missing/non-dict `domains`, domain mismatch, invalid operator
+        # entries) must not kill a multi-hour run: keep the current playbook and record why. Transport /
+        # quota errors from `client.complete` above still propagate.
+        try:
+            parsed = extract_json_object(
+                completion.content,
+                required_keys=("version", "parent_version", "global_guardrails", "domains", "changelog"),
             )
-        next_pb = HarborPlaybook.from_dict(parsed)
+            if not isinstance(parsed.get("domains"), dict):
+                raise KeyError("domains")
+            parsed["version"] = current.version + 1
+            parsed["parent_version"] = current.version
+            if set(parsed["domains"].keys()) != set(current.domains.keys()):
+                raise ValueError(
+                    f"LLMMetaEvolver domain keys mismatch: expected {sorted(current.domains)}, got {sorted(parsed['domains'])}"
+                )
+            next_pb = HarborPlaybook.from_dict(parsed)
+        except (ValueError, KeyError, TypeError, AttributeError) as exc:
+            print(f"[meta] G{generation}: unusable playbook reply ({type(exc).__name__}: {exc}); "
+                  f"keeping v{current.version}", flush=True)
+            return current, f"# Playbook Diff: v{current.version} -> v{current.version}\n\n" \
+                            f"Meta update skipped at G{generation}: unusable reply ({type(exc).__name__}).\n"
         return next_pb, _render_playbook_diff(current, next_pb)
 
 
