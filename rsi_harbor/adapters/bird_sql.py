@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from pathlib import Path
 from typing import Any
 
 from ..task_format import HarborTaskSpec
@@ -149,6 +150,20 @@ class BirdSQLAdapter(BaseBenchmarkAdapter):
     """Adapter for deterministic SQLite Text-to-SQL benchmarks (BIRD-SQL / Spider 2.0 style)."""
 
     domain = "bird_sql"
+
+    def load_external_seeds(
+        self, source_path: Path, limit: int | None = None, *,
+        databases: Path, scratch: Path, question_ids: tuple[int, ...] = (),
+        ordered_ids: tuple[int, ...] = (), rejections: list[dict] | None = None,
+    ) -> list[HarborTaskSpec]:
+        """Load BIRD annotations and stage task assets under the caller's scratch directory."""
+        from .bird_external import load_seeds
+
+        tasks, rejected = load_seeds(source_path, databases, scratch, limit=limit,
+                                     question_ids=question_ids, ordered_ids=ordered_ids)
+        if rejections is not None:
+            rejections.extend(rejected)
+        return tasks
 
     def default_operators(self) -> list[dict[str, Any]]:
         return [

@@ -11,6 +11,7 @@ Supported experimental arms (for controlled ICML ablations):
 from __future__ import annotations
 
 from abc import ABC, abstractmethod
+from concurrent.futures import ThreadPoolExecutor
 from dataclasses import asdict, dataclass
 import hashlib
 import json
@@ -18,6 +19,7 @@ from pathlib import Path
 import random
 import shutil
 from statistics import mean
+from threading import Lock
 from typing import Any
 
 from src.llm_client import EVOLUTION_TOKENS, LLMError, extract_json_object
@@ -267,6 +269,16 @@ class LLMEvolver(BaseEvolver):
         candidate_idx: int,
         repair_feedback: str = "",
     ) -> HarborTaskSpec:
+        if parent.domain == "bird_sql" and (parent.path / "tests/fixtures/contract.json").is_file():
+            from .adapters.bird_evolution import FIELDS, build_candidate, evolution_prompt
+
+            prompt = evolution_prompt(parent, operator, playbook, repair_feedback)
+            completion = self.client.complete(
+                self.model, [{"role": "user", "content": prompt}],
+                max_tokens=self.max_tokens, temperature=0.4, json_mode=True,
+            )
+            raw = extract_json_object(completion.content, required_keys=tuple(sorted(FIELDS)))
+            return build_candidate(parent, raw, operator, generation, arm, candidate_idx)
         adapter = get_adapter(parent.domain)
         context = adapter.build_evolver_context(parent)
         guardrails = "\n".join(f"- {g}" for g in playbook.global_guardrails)
@@ -436,17 +448,18 @@ def evaluate_task_on_ladder(
     ladder: list[LadderModel],
     backend: ExecutionBackend,
     agent_runner: AgentRunnerFn | None = None,
+    *,
+    workers: int = 1,
 ) -> list[dict[str, Any]]:
-    """Evaluate a Harbor task across all ladder models via the exact same backend."""
-    results = []
-    for lm in ladder:
+    """Evaluate each ladder model on the task, keeping results in ladder order."""
+    def score_model(lm):
         trial: TrialResult = backend.run_trial(
             task_dir=task_dir,
             agent=lm.agent,
             model=lm.model_id,
             agent_runner=agent_runner,
         )
-        results.append({
+        return {
             "model": lm.model_id,
             "tier": lm.tier,
             "agent": lm.agent,
@@ -455,8 +468,12 @@ def evaluate_task_on_ladder(
             "latency_seconds": trial.latency_seconds,
             "error": trial.error,
             "error_reason": trial.error_reason,
-        })
-    return results
+        }
+
+    if workers == 1:
+        return [score_model(lm) for lm in ladder]
+    with ThreadPoolExecutor(max_workers=workers) as pool:
+        return list(pool.map(score_model, ladder))
 
 
 def compute_ladder_metrics(
@@ -491,6 +508,8 @@ class EngineConfig:
     seed: int = 42
     resume: bool = False
     strict_network_check: bool = True
+    lineage_workers: int = 1
+    model_workers: int = 1
 
 
 def _write_fallback_copy(parent: HarborTaskDir, dest_root: Path) -> HarborTaskDir:
@@ -503,6 +522,35 @@ def _write_fallback_copy(parent: HarborTaskDir, dest_root: Path) -> HarborTaskDi
     meta["fallback"] = True
     meta_path.write_text(json.dumps(meta, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
     return load_task_dir(dest)
+
+
+def _restore_operator_rng(
+    rng: random.Random,
+    checkpoint: dict[str, Any],
+    config: EngineConfig,
+    playbook: HarborPlaybook,
+    telemetry: list[dict[str, Any]],
+) -> None:
+    saved_state = checkpoint.get("operator_rng_state")
+    if saved_state is not None:
+        version, state, gaussian = saved_state
+        rng.setstate((version, tuple(state), gaussian))
+    elif config.arm == "best_of_n":
+        for row in telemetry:
+            playbook.sample_operator(row["domain"], rng, uniform=True)
+    elif config.arm != "perturbation":
+        # Older checkpoints contain the number of slots drawn. Weighted choices
+        # consume one random() call per slot, including candidates the gate rejected.
+        slots = checkpoint.get("summary", {}).get("candidates_evaluated", len(telemetry))
+        for _ in range(slots):
+            rng.random()
+
+
+def _map_lineages(work, tasks, workers):
+    if workers == 1:
+        return [work(task) for task in tasks]
+    with ThreadPoolExecutor(max_workers=workers) as pool:
+        return list(pool.map(work, tasks))
 
 
 def run_evolution(
@@ -555,6 +603,11 @@ def run_evolution(
 
     meta = meta_evolver or TelemetryHeuristicMetaEvolver()
     ladder_dicts = [m.to_dict() for m in ladder]
+    saved_telemetry = []
+    if config.resume and telemetry_path.is_file():
+        saved_telemetry = [
+            json.loads(line) for line in telemetry_path.read_text(encoding="utf-8").splitlines() if line.strip()
+        ]
 
     g0_dir = outdir / "g0_selected"
     if config.resume and g0_eval_path.is_file() and g0_dir.is_dir():
@@ -568,18 +621,17 @@ def run_evolution(
         current_tasks = [load_task_dir(g0_dir / r["task_id"]) for r in g0_eval_records]
     else:
         g0_dir.mkdir(parents=True, exist_ok=True)
-        current_tasks = []
-        g0_eval_records = []
-        for t in g0_tasks:
+        def score_seed(t):
             dest = g0_dir / t.path.name
             if dest.exists():
                 shutil.rmtree(dest)
             shutil.copytree(t.path, dest)
             loaded = load_task_dir(dest)
-            current_tasks.append(loaded)
-            evals = evaluate_task_on_ladder(loaded.path, ladder, backend, agent_runner)
+            evals = evaluate_task_on_ladder(
+                loaded.path, ladder, backend, agent_runner, workers=config.model_workers,
+            )
             metrics = compute_ladder_metrics(evals, novelty=0.0)
-            g0_eval_records.append({
+            return loaded, {
                 "task_id": loaded.task_id,
                 "seed_id": loaded.seed_id,
                 "domain": loaded.domain,
@@ -588,7 +640,11 @@ def run_evolution(
                 "fallback": False,
                 "evals": evals,
                 "metrics": metrics.to_dict() if metrics else None,
-            })
+            }
+
+        scored_seeds = _map_lineages(score_seed, g0_tasks, config.lineage_workers)
+        current_tasks = [task for task, _ in scored_seeds]
+        g0_eval_records = [row for _, row in scored_seeds]
         write_dataset_inventory(g0_dir, f"{config.arm}_g0", [t.path for t in current_tasks])
         g0_eval_path.write_text(
             json.dumps(
@@ -618,10 +674,27 @@ def run_evolution(
             gen_selected_records = saved_gen["tasks"]
             current_tasks = [load_task_dir(sel_root / r["task_id"]) for r in gen_selected_records]
             summary["by_generation"][f"g{gen}"] = saved_gen.get("summary") or _summarize_gen_records(gen_selected_records)
+            completed_rows = [row for row in saved_telemetry if row["generation"] == gen]
+            _restore_operator_rng(rng, saved_gen, config, active_playbook, completed_rows)
             pb_gen_path = playbooks_dir / f"playbook_g{gen}.json"
-            if config.arm == "rsi" and pb_gen_path.is_file():
-                active_playbook = HarborPlaybook.load(pb_gen_path)
+            if config.arm == "rsi":
+                diff_path = playbooks_dir / f"meta_diff_g{gen}.md"
+                if pb_gen_path.is_file():
+                    next_playbook = HarborPlaybook.load(pb_gen_path)
+                    if not diff_path.is_file():
+                        diff_path.write_text(_render_playbook_diff(active_playbook, next_playbook), encoding="utf-8")
+                    active_playbook = next_playbook
+                else:
+                    active_playbook, diff_md = meta.update_playbook(active_playbook, completed_rows, gen)
+                    active_playbook.save(pb_gen_path)
+                    diff_path.write_text(diff_md, encoding="utf-8")
             continue
+
+        if config.resume and any(row["generation"] >= gen for row in saved_telemetry):
+            saved_telemetry = [row for row in saved_telemetry if row["generation"] < gen]
+            temporary = telemetry_path.with_suffix(".tmp")
+            temporary.write_text("".join(json.dumps(row) + "\n" for row in saved_telemetry), encoding="utf-8")
+            temporary.replace(telemetry_path)
 
         cand_root = outdir / f"g{gen}_candidates"
         if cand_root.exists():
@@ -631,11 +704,16 @@ def run_evolution(
         cand_root.mkdir(parents=True, exist_ok=True)
         sel_root.mkdir(parents=True, exist_ok=True)
 
-        gen_telemetry: list[dict[str, Any]] = []
-        next_tasks: list[HarborTaskDir] = []
-        gen_selected_records: list[dict[str, Any]] = []
+        telemetry_lock = Lock()
 
-        for parent in current_tasks:
+        def evolve_lineage(parent):
+            records = []
+            # A paired stream per lineage makes early stops independent of thread
+            # order and gives both arms the same random draws for the same slots.
+            operator_rng = (
+                rng if config.lineage_workers == 1
+                else random.Random(f"{config.seed}:{gen}:{parent.seed_id}")
+            )
             best_cand_dir: Path | None = None
             best_evals: list[dict[str, Any]] | None = None
             best_metrics: TaskMetrics | None = None
@@ -645,9 +723,9 @@ def run_evolution(
                 if config.arm == "perturbation":
                     operator = active_playbook.domains[parent.domain].operators[0]
                 elif config.arm == "best_of_n":
-                    operator = active_playbook.sample_operator(parent.domain, rng, uniform=True)
+                    operator = active_playbook.sample_operator(parent.domain, operator_rng, uniform=True)
                 else:
-                    operator = active_playbook.sample_operator(parent.domain, rng, uniform=False)
+                    operator = active_playbook.sample_operator(parent.domain, operator_rng, uniform=False)
 
                 repair_feedback = ""
                 gate_report: HarborGateReport | None = None
@@ -712,7 +790,9 @@ def run_evolution(
                 metrics = None
                 if gate_report.passed and cand_dir is not None:
                     loaded_cand = load_task_dir(cand_dir)
-                    evals = evaluate_task_on_ladder(loaded_cand.path, ladder, backend, agent_runner)
+                    evals = evaluate_task_on_ladder(
+                        loaded_cand.path, ladder, backend, agent_runner, workers=config.model_workers,
+                    )
                     nov = prompt_novelty(parent.instruction, loaded_cand.instruction)
                     metrics = compute_ladder_metrics(evals, novelty=nov)
 
@@ -738,8 +818,8 @@ def run_evolution(
                     "shadow_failed_stage": shadow_failed_stage,
                     "metrics": metrics.to_dict() if metrics else None,
                 }
-                gen_telemetry.append(rec)
-                with telemetry_path.open("a", encoding="utf-8") as fh:
+                records.append(rec)
+                with telemetry_lock, telemetry_path.open("a", encoding="utf-8") as fh:
                     fh.write(json.dumps(rec, ensure_ascii=False) + "\n")
 
                 if (
@@ -758,13 +838,14 @@ def run_evolution(
                 fallback = False
             else:
                 sel_task = _write_fallback_copy(parent, sel_root)
-                best_evals = evaluate_task_on_ladder(sel_task.path, ladder, backend, agent_runner)
+                best_evals = evaluate_task_on_ladder(
+                    sel_task.path, ladder, backend, agent_runner, workers=config.model_workers,
+                )
                 best_metrics = compute_ladder_metrics(best_evals, novelty=0.0)
                 best_operator = "fallback"
                 fallback = True
 
-            next_tasks.append(sel_task)
-            gen_selected_records.append({
+            return sel_task, records, {
                 "task_id": sel_task.task_id,
                 "seed_id": sel_task.seed_id,
                 "domain": sel_task.domain,
@@ -774,7 +855,23 @@ def run_evolution(
                 "fallback": fallback,
                 "evals": best_evals,
                 "metrics": best_metrics.to_dict() if best_metrics else None,
-            })
+            }
+
+        lineages = _map_lineages(evolve_lineage, current_tasks, config.lineage_workers)
+        next_tasks = [task for task, _, _ in lineages]
+        gen_selected_records = [row for _, _, row in lineages]
+        gen_telemetry = [row for _, rows, _ in lineages for row in rows]
+        if config.lineage_workers > 1:
+            # Reorder the live log before committing the generation so the
+            # Meta-Evolver also sees a stable ordering when resumed.
+            temporary = telemetry_path.with_suffix(".tmp")
+            complete_rows = saved_telemetry + gen_telemetry
+            temporary.write_text(
+                "".join(json.dumps(row, ensure_ascii=False) + "\n" for row in complete_rows),
+                encoding="utf-8",
+            )
+            temporary.replace(telemetry_path)
+            saved_telemetry = complete_rows
 
         write_dataset_inventory(sel_root, f"{config.arm}_g{gen}", [t.path for t in next_tasks])
         gen_summary = {
@@ -791,7 +888,8 @@ def run_evolution(
             )
         gen_eval_path.write_text(
             json.dumps(
-                {"generation": gen, "arm": config.arm, "summary": gen_summary, "tasks": gen_selected_records},
+                {"generation": gen, "arm": config.arm, "summary": gen_summary, "tasks": gen_selected_records,
+                 "operator_rng_state": rng.getstate()},
                 indent=2,
             ) + "\n",
             encoding="utf-8",
@@ -811,7 +909,9 @@ def run_evolution(
     if held_out_ladder:
         held_out_records = []
         for task in current_tasks:
-            evals = evaluate_task_on_ladder(task.path, held_out_ladder, backend, agent_runner)
+            evals = evaluate_task_on_ladder(
+                task.path, held_out_ladder, backend, agent_runner, workers=config.model_workers,
+            )
             held_out_records.append({
                 "task_id": task.task_id,
                 "seed_id": task.seed_id,

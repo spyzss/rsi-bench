@@ -1,0 +1,618 @@
+[
+  {
+    "seed_id": "bird_0004",
+    "task_id": "bird_0004_perturbation_g3_c2",
+    "fallback": false,
+    "passed": true,
+    "gate_mode": "coupled",
+    "failed_stage": "",
+    "details": "passed 7/7 executed coupled gate stages",
+    "checks": {
+      "schema_structure": true,
+      "static_anti_cheat": true,
+      "oracle_pass": true,
+      "nop_reject": true,
+      "decoy_reject": true,
+      "parent_reject": true,
+      "determinism_recheck": true
+    },
+    "trials": {
+      "oracle_1": {
+        "reward": 1.0,
+        "passed": true,
+        "latency_seconds": 3.457254771143198,
+        "error": false,
+        "error_reason": "",
+        "exit_code": 0
+      },
+      "nop": {
+        "reward": 0.0,
+        "passed": false,
+        "latency_seconds": 1.1363223940134048,
+        "error": false,
+        "error_reason": "",
+        "exit_code": 0
+      },
+      "decoy:cached_primary.sh": {
+        "reward": 0.0,
+        "passed": false,
+        "latency_seconds": 1.3098853044211864,
+        "error": false,
+        "error_reason": "",
+        "exit_code": 0
+      },
+      "decoy:semantic-1.sh": {
+        "reward": 0.0,
+        "passed": false,
+        "latency_seconds": 1.2812672294676304,
+        "error": false,
+        "error_reason": "",
+        "exit_code": 0
+      },
+      "decoy:semantic-2.sh": {
+        "reward": 0.0,
+        "passed": false,
+        "latency_seconds": 1.5568385571241379,
+        "error": false,
+        "error_reason": "",
+        "exit_code": 0
+      },
+      "parent_solve": {
+        "reward": 0.0,
+        "passed": false,
+        "latency_seconds": 1.2344336807727814,
+        "error": false,
+        "error_reason": "",
+        "exit_code": 0
+      },
+      "oracle_2": {
+        "reward": 1.0,
+        "passed": true,
+        "latency_seconds": 1.3860914185643196,
+        "error": false,
+        "error_reason": "",
+        "exit_code": 0
+      }
+    }
+  },
+  {
+    "seed_id": "bird_100003",
+    "task_id": "bird_100003_perturbation_g3_c1",
+    "fallback": false,
+    "passed": true,
+    "gate_mode": "coupled",
+    "failed_stage": "",
+    "details": "passed 7/7 executed coupled gate stages",
+    "checks": {
+      "schema_structure": true,
+      "static_anti_cheat": true,
+      "oracle_pass": true,
+      "nop_reject": true,
+      "decoy_reject": true,
+      "parent_reject": true,
+      "determinism_recheck": true
+    },
+    "trials": {
+      "oracle_1": {
+        "reward": 1.0,
+        "passed": true,
+        "latency_seconds": 3.53833344578743,
+        "error": false,
+        "error_reason": "",
+        "exit_code": 0
+      },
+      "nop": {
+        "reward": 0.0,
+        "passed": false,
+        "latency_seconds": 1.1401060447096825,
+        "error": false,
+        "error_reason": "",
+        "exit_code": 0
+      },
+      "decoy:cached_primary.sh": {
+        "reward": 0.0,
+        "passed": false,
+        "latency_seconds": 1.3814548924565315,
+        "error": false,
+        "error_reason": "",
+        "exit_code": 0
+      },
+      "decoy:semantic-1.sh": {
+        "reward": 0.0,
+        "passed": false,
+        "latency_seconds": 1.240599025040865,
+        "error": false,
+        "error_reason": "",
+        "exit_code": 0
+      },
+      "decoy:semantic-2.sh": {
+        "reward": 0.0,
+        "passed": false,
+        "latency_seconds": 1.5686881840229034,
+        "error": false,
+        "error_reason": "",
+        "exit_code": 0
+      },
+      "parent_solve": {
+        "reward": 0.0,
+        "passed": false,
+        "latency_seconds": 1.3198485411703587,
+        "error": false,
+        "error_reason": "",
+        "exit_code": 0
+      },
+      "oracle_2": {
+        "reward": 1.0,
+        "passed": true,
+        "latency_seconds": 1.540390782058239,
+        "error": false,
+        "error_reason": "",
+        "exit_code": 0
+      }
+    }
+  },
+  {
+    "seed_id": "bird_100005",
+    "task_id": "bird_100005_perturbation_g3_c2",
+    "fallback": false,
+    "passed": true,
+    "gate_mode": "coupled",
+    "failed_stage": "",
+    "details": "passed 7/7 executed coupled gate stages",
+    "checks": {
+      "schema_structure": true,
+      "static_anti_cheat": true,
+      "oracle_pass": true,
+      "nop_reject": true,
+      "decoy_reject": true,
+      "parent_reject": true,
+      "determinism_recheck": true
+    },
+    "trials": {
+      "oracle_1": {
+        "reward": 1.0,
+        "passed": true,
+        "latency_seconds": 3.6292414776980877,
+        "error": false,
+        "error_reason": "",
+        "exit_code": 0
+      },
+      "nop": {
+        "reward": 0.0,
+        "passed": false,
+        "latency_seconds": 1.077832456678152,
+        "error": false,
+        "error_reason": "",
+        "exit_code": 0
+      },
+      "decoy:cached_primary.sh": {
+        "reward": 0.0,
+        "passed": false,
+        "latency_seconds": 1.2987635731697083,
+        "error": false,
+        "error_reason": "",
+        "exit_code": 0
+      },
+      "decoy:semantic-1.sh": {
+        "reward": 0.0,
+        "passed": false,
+        "latency_seconds": 1.2719670496881008,
+        "error": false,
+        "error_reason": "",
+        "exit_code": 0
+      },
+      "decoy:semantic-2.sh": {
+        "reward": 0.0,
+        "passed": false,
+        "latency_seconds": 1.5752210430800915,
+        "error": false,
+        "error_reason": "",
+        "exit_code": 0
+      },
+      "parent_solve": {
+        "reward": 0.0,
+        "passed": false,
+        "latency_seconds": 1.2279377542436123,
+        "error": false,
+        "error_reason": "",
+        "exit_code": 0
+      },
+      "oracle_2": {
+        "reward": 1.0,
+        "passed": true,
+        "latency_seconds": 1.298078790307045,
+        "error": false,
+        "error_reason": "",
+        "exit_code": 0
+      }
+    }
+  },
+  {
+    "seed_id": "bird_100009",
+    "task_id": "bird_100009_perturbation_g3_c2",
+    "fallback": false,
+    "passed": true,
+    "gate_mode": "coupled",
+    "failed_stage": "",
+    "details": "passed 7/7 executed coupled gate stages",
+    "checks": {
+      "schema_structure": true,
+      "static_anti_cheat": true,
+      "oracle_pass": true,
+      "nop_reject": true,
+      "decoy_reject": true,
+      "parent_reject": true,
+      "determinism_recheck": true
+    },
+    "trials": {
+      "oracle_1": {
+        "reward": 1.0,
+        "passed": true,
+        "latency_seconds": 1.3969052396714687,
+        "error": false,
+        "error_reason": "",
+        "exit_code": 0
+      },
+      "nop": {
+        "reward": 0.0,
+        "passed": false,
+        "latency_seconds": 1.242062609642744,
+        "error": false,
+        "error_reason": "",
+        "exit_code": 0
+      },
+      "decoy:cached_primary.sh": {
+        "reward": 0.0,
+        "passed": false,
+        "latency_seconds": 1.212221898138523,
+        "error": false,
+        "error_reason": "",
+        "exit_code": 0
+      },
+      "decoy:semantic-1.sh": {
+        "reward": 0.0,
+        "passed": false,
+        "latency_seconds": 1.2844050489366055,
+        "error": false,
+        "error_reason": "",
+        "exit_code": 0
+      },
+      "decoy:semantic-2.sh": {
+        "reward": 0.0,
+        "passed": false,
+        "latency_seconds": 1.2730420641601086,
+        "error": false,
+        "error_reason": "",
+        "exit_code": 0
+      },
+      "decoy:semantic-3.sh": {
+        "reward": 0.0,
+        "passed": false,
+        "latency_seconds": 1.3507823683321476,
+        "error": false,
+        "error_reason": "",
+        "exit_code": 0
+      },
+      "parent_solve": {
+        "reward": 0.0,
+        "passed": false,
+        "latency_seconds": 1.3658139444887638,
+        "error": false,
+        "error_reason": "",
+        "exit_code": 0
+      },
+      "oracle_2": {
+        "reward": 1.0,
+        "passed": true,
+        "latency_seconds": 1.123568095266819,
+        "error": false,
+        "error_reason": "",
+        "exit_code": 0
+      }
+    }
+  },
+  {
+    "seed_id": "bird_100011",
+    "task_id": "bird_100011_perturbation_g3_c1",
+    "fallback": false,
+    "passed": true,
+    "gate_mode": "coupled",
+    "failed_stage": "",
+    "details": "passed 7/7 executed coupled gate stages",
+    "checks": {
+      "schema_structure": true,
+      "static_anti_cheat": true,
+      "oracle_pass": true,
+      "nop_reject": true,
+      "decoy_reject": true,
+      "parent_reject": true,
+      "determinism_recheck": true
+    },
+    "trials": {
+      "oracle_1": {
+        "reward": 1.0,
+        "passed": true,
+        "latency_seconds": 1.673862587660551,
+        "error": false,
+        "error_reason": "",
+        "exit_code": 0
+      },
+      "nop": {
+        "reward": 0.0,
+        "passed": false,
+        "latency_seconds": 1.119964774698019,
+        "error": false,
+        "error_reason": "",
+        "exit_code": 0
+      },
+      "decoy:cached_primary.sh": {
+        "reward": 0.0,
+        "passed": false,
+        "latency_seconds": 1.1876273155212402,
+        "error": false,
+        "error_reason": "",
+        "exit_code": 0
+      },
+      "decoy:semantic-1.sh": {
+        "reward": 0.0,
+        "passed": false,
+        "latency_seconds": 1.2291183173656464,
+        "error": false,
+        "error_reason": "",
+        "exit_code": 0
+      },
+      "decoy:semantic-2.sh": {
+        "reward": 0.0,
+        "passed": false,
+        "latency_seconds": 1.255058728158474,
+        "error": false,
+        "error_reason": "",
+        "exit_code": 0
+      },
+      "parent_solve": {
+        "reward": 0.0,
+        "passed": false,
+        "latency_seconds": 1.1709168031811714,
+        "error": false,
+        "error_reason": "",
+        "exit_code": 0
+      },
+      "oracle_2": {
+        "reward": 1.0,
+        "passed": true,
+        "latency_seconds": 1.1977734975516796,
+        "error": false,
+        "error_reason": "",
+        "exit_code": 0
+      }
+    }
+  },
+  {
+    "seed_id": "bird_200005",
+    "task_id": "bird_200005_perturbation_g3_c1",
+    "fallback": false,
+    "passed": true,
+    "gate_mode": "coupled",
+    "failed_stage": "",
+    "details": "passed 7/7 executed coupled gate stages",
+    "checks": {
+      "schema_structure": true,
+      "static_anti_cheat": true,
+      "oracle_pass": true,
+      "nop_reject": true,
+      "decoy_reject": true,
+      "parent_reject": true,
+      "determinism_recheck": true
+    },
+    "trials": {
+      "oracle_1": {
+        "reward": 1.0,
+        "passed": true,
+        "latency_seconds": 3.856838710606098,
+        "error": false,
+        "error_reason": "",
+        "exit_code": 0
+      },
+      "nop": {
+        "reward": 0.0,
+        "passed": false,
+        "latency_seconds": 1.172480370849371,
+        "error": false,
+        "error_reason": "",
+        "exit_code": 0
+      },
+      "decoy:cached_primary.sh": {
+        "reward": 0.0,
+        "passed": false,
+        "latency_seconds": 1.4985153004527092,
+        "error": false,
+        "error_reason": "",
+        "exit_code": 0
+      },
+      "decoy:semantic-1.sh": {
+        "reward": 0.0,
+        "passed": false,
+        "latency_seconds": 1.3913840278983116,
+        "error": false,
+        "error_reason": "",
+        "exit_code": 0
+      },
+      "decoy:semantic-2.sh": {
+        "reward": 0.0,
+        "passed": false,
+        "latency_seconds": 1.470218013972044,
+        "error": false,
+        "error_reason": "",
+        "exit_code": 0
+      },
+      "parent_solve": {
+        "reward": 0.0,
+        "passed": false,
+        "latency_seconds": 1.2836904674768448,
+        "error": false,
+        "error_reason": "",
+        "exit_code": 0
+      },
+      "oracle_2": {
+        "reward": 1.0,
+        "passed": true,
+        "latency_seconds": 1.4910644553601742,
+        "error": false,
+        "error_reason": "",
+        "exit_code": 0
+      }
+    }
+  },
+  {
+    "seed_id": "bird_200009",
+    "task_id": "bird_200009_perturbation_g3_c1",
+    "fallback": false,
+    "passed": true,
+    "gate_mode": "coupled",
+    "failed_stage": "",
+    "details": "passed 7/7 executed coupled gate stages",
+    "checks": {
+      "schema_structure": true,
+      "static_anti_cheat": true,
+      "oracle_pass": true,
+      "nop_reject": true,
+      "decoy_reject": true,
+      "parent_reject": true,
+      "determinism_recheck": true
+    },
+    "trials": {
+      "oracle_1": {
+        "reward": 1.0,
+        "passed": true,
+        "latency_seconds": 1.2803566679358482,
+        "error": false,
+        "error_reason": "",
+        "exit_code": 0
+      },
+      "nop": {
+        "reward": 0.0,
+        "passed": false,
+        "latency_seconds": 1.1343326345086098,
+        "error": false,
+        "error_reason": "",
+        "exit_code": 0
+      },
+      "decoy:cached_primary.sh": {
+        "reward": 0.0,
+        "passed": false,
+        "latency_seconds": 1.2221528068184853,
+        "error": false,
+        "error_reason": "",
+        "exit_code": 0
+      },
+      "decoy:semantic-1.sh": {
+        "reward": 0.0,
+        "passed": false,
+        "latency_seconds": 1.1323620900511742,
+        "error": false,
+        "error_reason": "",
+        "exit_code": 0
+      },
+      "decoy:semantic-2.sh": {
+        "reward": 0.0,
+        "passed": false,
+        "latency_seconds": 1.2065442278981209,
+        "error": false,
+        "error_reason": "",
+        "exit_code": 0
+      },
+      "parent_solve": {
+        "reward": 0.0,
+        "passed": false,
+        "latency_seconds": 1.1549604572355747,
+        "error": false,
+        "error_reason": "",
+        "exit_code": 0
+      },
+      "oracle_2": {
+        "reward": 1.0,
+        "passed": true,
+        "latency_seconds": 1.1796917282044888,
+        "error": false,
+        "error_reason": "",
+        "exit_code": 0
+      }
+    }
+  },
+  {
+    "seed_id": "bird_200011",
+    "task_id": "bird_200011_perturbation_g3_c1",
+    "fallback": false,
+    "passed": true,
+    "gate_mode": "coupled",
+    "failed_stage": "",
+    "details": "passed 7/7 executed coupled gate stages",
+    "checks": {
+      "schema_structure": true,
+      "static_anti_cheat": true,
+      "oracle_pass": true,
+      "nop_reject": true,
+      "decoy_reject": true,
+      "parent_reject": true,
+      "determinism_recheck": true
+    },
+    "trials": {
+      "oracle_1": {
+        "reward": 1.0,
+        "passed": true,
+        "latency_seconds": 1.7717289552092552,
+        "error": false,
+        "error_reason": "",
+        "exit_code": 0
+      },
+      "nop": {
+        "reward": 0.0,
+        "passed": false,
+        "latency_seconds": 1.1643790006637573,
+        "error": false,
+        "error_reason": "",
+        "exit_code": 0
+      },
+      "decoy:cached_primary.sh": {
+        "reward": 0.0,
+        "passed": false,
+        "latency_seconds": 1.278672993183136,
+        "error": false,
+        "error_reason": "",
+        "exit_code": 0
+      },
+      "decoy:semantic-1.sh": {
+        "reward": 0.0,
+        "passed": false,
+        "latency_seconds": 1.2384932488203049,
+        "error": false,
+        "error_reason": "",
+        "exit_code": 0
+      },
+      "decoy:semantic-2.sh": {
+        "reward": 0.0,
+        "passed": false,
+        "latency_seconds": 1.311058308929205,
+        "error": false,
+        "error_reason": "",
+        "exit_code": 0
+      },
+      "parent_solve": {
+        "reward": 0.0,
+        "passed": false,
+        "latency_seconds": 1.267100427299738,
+        "error": false,
+        "error_reason": "",
+        "exit_code": 0
+      },
+      "oracle_2": {
+        "reward": 1.0,
+        "passed": true,
+        "latency_seconds": 1.2953163422644138,
+        "error": false,
+        "error_reason": "",
+        "exit_code": 0
+      }
+    }
+  }
+]

@@ -1,0 +1,211 @@
+{
+  "adaptive_arms": {
+    "Codex authors": [
+      {
+        "generation": 0,
+        "counts": {
+          "qwen": {
+            "pass": 8
+          },
+          "deepseek": {
+            "fail": 1,
+            "pass": 7
+          },
+          "codex": {
+            "pass": 8
+          }
+        },
+        "tasks": 8,
+        "scored": 8,
+        "fallbacks": 0,
+        "evolution_success_rate": 1.0,
+        "mean_fitness": 0.2003,
+        "mean_slope": 0.0625,
+        "saturation_rate": 0.875
+      },
+      {
+        "generation": 1,
+        "counts": {
+          "qwen": {
+            "pass": 3,
+            "fail": 5
+          },
+          "deepseek": {
+            "pass": 6,
+            "fail": 2
+          },
+          "codex": {
+            "pass": 8
+          }
+        },
+        "tasks": 8,
+        "scored": 8,
+        "fallbacks": 0,
+        "evolution_success_rate": 1.0,
+        "mean_fitness": 0.5759,
+        "mean_slope": 0.4375,
+        "saturation_rate": 0.125,
+        "candidates_evaluated": 11,
+        "gate_yield": 1.0
+      },
+      {
+        "generation": 2,
+        "counts": {
+          "qwen": {
+            "fail": 6,
+            "pass": 2
+          },
+          "deepseek": {
+            "pass": 4,
+            "fail": 4
+          },
+          "codex": {
+            "pass": 8
+          }
+        },
+        "tasks": 8,
+        "scored": 8,
+        "fallbacks": 0,
+        "evolution_success_rate": 1.0,
+        "mean_fitness": 0.5898,
+        "mean_slope": 0.625,
+        "saturation_rate": 0.125,
+        "candidates_evaluated": 9,
+        "gate_yield": 1.0
+      },
+      {
+        "generation": 3,
+        "counts": {
+          "qwen": {
+            "fail": 6,
+            "pass": 2
+          },
+          "deepseek": {
+            "pass": 6,
+            "fail": 2
+          },
+          "codex": {
+            "pass": 7,
+            "fail": 1
+          }
+        },
+        "tasks": 8,
+        "scored": 8,
+        "fallbacks": 0,
+        "evolution_success_rate": 1.0,
+        "mean_fitness": 0.5151,
+        "mean_slope": 0.375,
+        "saturation_rate": 0.125,
+        "candidates_evaluated": 14,
+        "gate_yield": 0.7857
+      }
+    ],
+    "DeepSeek authors": [
+      {
+        "generation": 0,
+        "counts": {
+          "qwen": {
+            "pass": 8
+          },
+          "deepseek": {
+            "fail": 1,
+            "pass": 7
+          },
+          "codex": {
+            "pass": 8
+          }
+        },
+        "tasks": 8,
+        "scored": 8,
+        "fallbacks": 0,
+        "evolution_success_rate": 1.0,
+        "mean_fitness": 0.2003,
+        "mean_slope": 0.0625,
+        "saturation_rate": 0.875
+      },
+      {
+        "generation": 1,
+        "counts": {
+          "qwen": {
+            "pass": 6,
+            "fail": 2
+          },
+          "deepseek": {
+            "fail": 1,
+            "pass": 7
+          },
+          "codex": {
+            "pass": 8
+          }
+        },
+        "tasks": 8,
+        "scored": 8,
+        "fallbacks": 3,
+        "evolution_success_rate": 0.625,
+        "mean_fitness": 0.35,
+        "mean_slope": 0.1875,
+        "saturation_rate": 0.625,
+        "candidates_evaluated": 14,
+        "gate_yield": 0.5
+      },
+      {
+        "generation": 2,
+        "counts": {
+          "qwen": {
+            "pass": 7,
+            "fail": 1
+          },
+          "deepseek": {
+            "fail": 1,
+            "pass": 7
+          },
+          "codex": {
+            "pass": 8
+          }
+        },
+        "tasks": 8,
+        "scored": 8,
+        "fallbacks": 4,
+        "evolution_success_rate": 0.5,
+        "mean_fitness": 0.277,
+        "mean_slope": 0.125,
+        "saturation_rate": 0.75,
+        "candidates_evaluated": 16,
+        "gate_yield": 0.375
+      },
+      {
+        "generation": 3,
+        "counts": {
+          "qwen": {
+            "pass": 6,
+            "fail": 2
+          },
+          "deepseek": {
+            "pass": 8
+          },
+          "codex": {
+            "pass": 8
+          }
+        },
+        "tasks": 8,
+        "scored": 8,
+        "fallbacks": 3,
+        "evolution_success_rate": 0.625,
+        "mean_fitness": 0.2722,
+        "mean_slope": 0.125,
+        "saturation_rate": 0.75,
+        "candidates_evaluated": 15,
+        "gate_yield": 0.4
+      }
+    ]
+  },
+  "meta_protocol": {
+    "reasoning_effort": "none",
+    "completion_cap": 120000,
+    "inference_directory": "meta-direct"
+  },
+  "g3_in_loop_rank_agreement": {
+    "kendall_tau_b": 0.8165,
+    "spearman_rho": 0.866
+  }
+}

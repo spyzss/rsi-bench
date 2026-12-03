@@ -83,6 +83,28 @@ Every G0 seed and evolved G(t) task is materialized atomically as a standard Har
 2. Subclass `BaseBenchmarkAdapter` implementing `build_starter_seeds()` / `load_external_seeds()`, `default_operators()`, and `default_difficulty_guidance()`.
 3. Register it in `rsi_harbor/adapters/__init__.py` and validate with `python -m rsi_harbor validate`.
 
+#### BIRD Mini-Dev with SQLite databases
+
+```bash
+python -m rsi_harbor import-bird-sql \
+  --source /path/to/mini_dev_sqlite.json \
+  --databases /path/to/dev_databases \
+  --out runs/bird_g0 \
+  --limit 12
+python -m rsi_harbor validate --dataset runs/bird_g0 --backend local
+```
+
+Use `--question-ids` to select examples and `--ordered-ids` when the question
+requires row order. The import receipt lists source hashes and rejected
+examples. The verifier checks each SQL query on the original and a private
+answer-changing SQLite snapshot. The co-evolver can add views and materialized
+distractor tables. It must supply a second reference query and executable
+semantic decoys. Use the containerized command above with
+`--dataset runs/bird_g0` for model evaluation.
+
+See the [BIRD-SQL Meta-RSI pilot](experiments/bird_sql/README.md) for
+the eight-seed cohort, runner and adaptive-versus-frozen results.
+
 ### Option B: External Harbor Dataset (`terminal-bench@2.0`, Harbor Hub)
 ```bash
 .venv/bin/python -m rsi_harbor import-harbor \

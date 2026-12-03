@@ -8,6 +8,7 @@ import json
 from pathlib import Path
 import subprocess
 import sys
+import tempfile
 from typing import Any
 
 from .adapters import ADAPTER_REGISTRY, ExternalHarborAdapter
@@ -63,6 +64,38 @@ def cmd_import_harbor(args: argparse.Namespace) -> int:
     imported = adapter.import_dataset(Path(args.source), Path(args.out), limit=args.limit)
     write_dataset_inventory(Path(args.out), args.domain, [t.path for t in imported])
     print(f"Imported {len(imported)} Harbor tasks into {args.out} (domain={args.domain})")
+    return 0
+
+
+def cmd_import_bird_sql(args: argparse.Namespace) -> int:
+    output = Path(args.out).resolve()
+    if output.exists():
+        raise FileExistsError(f"BIRD output already exists: {output}")
+    output.parent.mkdir(parents=True, exist_ok=True)
+    annotations = Path(args.source)
+    with tempfile.TemporaryDirectory(prefix=".bird-import-", dir=output.parent) as temporary:
+        stage = Path(temporary) / "dataset"
+        scratch = Path(temporary) / "assets"
+        scratch.mkdir()
+        rejected: list[dict] = []
+        specs = ADAPTER_REGISTRY["bird_sql"].load_external_seeds(
+            annotations, args.limit, databases=Path(args.databases), scratch=scratch,
+            question_ids=args.question_ids, ordered_ids=args.ordered_ids, rejections=rejected,
+        )
+        if not specs:
+            raise ValueError(f"No admissible BIRD seeds. First rejections: {rejected[:3]}")
+        materialized = [materialize_task(spec, stage, overwrite=False) for spec in specs]
+        write_dataset_inventory(stage, "bird-mini-dev-sqlite", materialized)
+        build_default_playbook(["bird_sql"]).save(stage / "playbook_g0.json")
+        receipt = {
+            "annotations_sha256": hashlib.sha256(annotations.read_bytes()).hexdigest(),
+            "imported": [spec.extra_metadata for spec in specs],
+            "rejected": rejected,
+        }
+        (stage / "bird_import.json").write_text(json.dumps(receipt, indent=2) + "\n", encoding="utf-8")
+        stage.rename(output)
+    print(f"Imported {len(specs)} BIRD SQL tasks into {output}. Skipped {len(rejected)}.")
+    print(f"Import receipt: {output / 'bird_import.json'}")
     return 0
 
 
@@ -238,6 +271,15 @@ def build_parser() -> argparse.ArgumentParser:
     p_imp.add_argument("--domain", default="harbor_external", help="Domain label")
     p_imp.add_argument("--limit", type=int, default=None, help="Max tasks to import")
     p_imp.set_defaults(func=cmd_import_harbor)
+
+    p_bird = sub.add_parser("import-bird-sql", help="Import BIRD Mini-Dev SQLite tasks with hidden snapshots")
+    p_bird.add_argument("--source", required=True, help="BIRD annotation JSON or JSONL")
+    p_bird.add_argument("--databases", required=True, help="Root of the official SQLite databases")
+    p_bird.add_argument("--out", required=True, help="New output dataset directory")
+    p_bird.add_argument("--limit", type=int, default=None, help="Maximum number of admitted tasks")
+    p_bird.add_argument("--question-ids", type=int, nargs="+", default=(), help="Import specific BIRD IDs")
+    p_bird.add_argument("--ordered-ids", type=int, nargs="+", default=(), help="IDs requiring row order")
+    p_bird.set_defaults(func=cmd_import_bird_sql)
 
     p_val = sub.add_parser("validate", help="Run the 7-stage coupled adversarial gate on a Harbor dataset")
     p_val.add_argument("--dataset", required=True, help="Harbor task or dataset directory")

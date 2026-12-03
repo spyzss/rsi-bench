@@ -404,20 +404,25 @@ class LocalSandboxBackend(ExecutionBackend):
 
 def _parse_harbor_trial_result_json(job_dir: Path) -> tuple[float, dict[str, Any], str] | None:
     """Parse Harbor v0.27.0 trial `result.json` if present."""
-    candidates = [
-        p for p in sorted(job_dir.rglob("result.json"))
-        if p.parent != job_dir  # Skip top-level job result.json; pick trial result.json
-    ]
-    if not candidates:
-        top = job_dir / "result.json"
-        if top.is_file():
-            candidates = [top]
+    candidates = []
+    for path in sorted(job_dir.rglob("result.json")):
+        try:
+            payload = json.loads(path.read_text(encoding="utf-8"))
+        except (OSError, ValueError) as error:
+            return 0.0, {}, f"invalid Harbor result at {path}: {error}"
+        if not isinstance(payload, dict):
+            return 0.0, {}, f"Harbor result at {path} must be an object"
+        # Harbor places the aggregate inside a timestamped job directory,
+        # alongside the per-trial subdirectories.
+        if "n_total_trials" in payload and "stats" in payload and "trial_name" not in payload:
+            continue
+        candidates.append(payload)
     if not candidates:
         return None
     if len(candidates) > 1:
         return 0.0, {"trial_results_found": len(candidates)}, f"ambiguous harbor job output: {len(candidates)} result.json files"
 
-    data = json.loads(candidates[0].read_text(encoding="utf-8"))
+    data = candidates[0]
     exc_info = data.get("exception_info")
     if exc_info:
         msg = exc_info.get("exception_message") if isinstance(exc_info, dict) else str(exc_info)
@@ -450,11 +455,13 @@ class HarborCLIBackend(ExecutionBackend):
         environment_type: str | None = None,
         pass_threshold: float = 1.0,
         jobs_root: Path | None = None,
+        auto_mounting: bool = False,
     ):
         self.harbor_bin = harbor_bin
         self.environment_type = environment_type
         self.pass_threshold = pass_threshold
         self.jobs_root = Path(jobs_root) if jobs_root else None
+        self.auto_mounting = auto_mounting
 
     def is_available(self) -> bool:
         return shutil.which(self.harbor_bin) is not None
@@ -524,6 +531,8 @@ class HarborCLIBackend(ExecutionBackend):
                 cmd.extend(["-m", model])
             if self.environment_type:
                 cmd.extend(["--env", self.environment_type])
+            if self.auto_mounting:
+                cmd.extend(["--ek", "auto_mounting=true"])
 
             wall_timeout = float(
                 timeout_sec

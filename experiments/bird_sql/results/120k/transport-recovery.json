@@ -1,0 +1,89 @@
+{
+  "recorded_at": "2026-12-03T01:46:39.803410+00:00",
+  "initial_unscored_candidates": 12,
+  "affected_slots": [
+    {
+      "arm": "rsi",
+      "seed_id": "bird_0004",
+      "candidate_idx": 2,
+      "generation": 3
+    },
+    {
+      "arm": "rsi",
+      "seed_id": "bird_100003",
+      "candidate_idx": 2,
+      "generation": 3
+    },
+    {
+      "arm": "rsi",
+      "seed_id": "bird_100009",
+      "candidate_idx": 2,
+      "generation": 3
+    },
+    {
+      "arm": "rsi",
+      "seed_id": "bird_200009",
+      "candidate_idx": 2,
+      "generation": 3
+    },
+    {
+      "arm": "rsi",
+      "seed_id": "bird_200011",
+      "candidate_idx": 2,
+      "generation": 3
+    },
+    {
+      "arm": "static",
+      "seed_id": "bird_100003",
+      "candidate_idx": 1,
+      "generation": 3
+    },
+    {
+      "arm": "static",
+      "seed_id": "bird_100003",
+      "candidate_idx": 2,
+      "generation": 3
+    },
+    {
+      "arm": "static",
+      "seed_id": "bird_100009",
+      "candidate_idx": 1,
+      "generation": 3
+    },
+    {
+      "arm": "static",
+      "seed_id": "bird_100009",
+      "candidate_idx": 2,
+      "generation": 3
+    },
+    {
+      "arm": "static",
+      "seed_id": "bird_100011",
+      "candidate_idx": 1,
+      "generation": 3
+    },
+    {
+      "arm": "static",
+      "seed_id": "bird_200005",
+      "candidate_idx": 2,
+      "generation": 3
+    },
+    {
+      "arm": "static",
+      "seed_id": "bird_200011",
+      "candidate_idx": 2,
+      "generation": 3
+    }
+  ],
+  "initial_qwen_deployments": [
+    "qwen-2",
+    "qwen-6"
+  ],
+  "recovery_qwen_deployments": [
+    "qwen-6"
+  ],
+  "qwen_2_recheck": "HTTP 403 on a minimal request",
+  "resume_after_generation": 2,
+  "api_output_tokens": 120000,
+  "cached_api_receipts_before_resume": 114
+}

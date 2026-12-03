@@ -1,0 +1,42 @@
+{
+  "seed_ids": [
+    "bird_0004",
+    "bird_100003",
+    "bird_100005",
+    "bird_100009",
+    "bird_100011",
+    "bird_200005",
+    "bird_200009",
+    "bird_200011"
+  ],
+  "generations": 3,
+  "replicates_per_model": 1,
+  "candidate_budget": 2,
+  "early_stop_threshold": 0.55,
+  "seed": 42,
+  "backend": "docker-sql",
+  "image": "czwin32768/verl2:v0.2.0-vllm085",
+  "solver_access": "schema-only",
+  "score_contract": "Score missing or truncated answers as model failures",
+  "codex_in_ladder": true,
+  "author": "deepseek-v4.1-flash-1017-h20",
+  "meta": "deepseek-v4.1-flash-1017-h20",
+  "qwen": "Qwen3.8-Flash-Next",
+  "deepseek": "deepseek-v4.1-flash-1017-h20",
+  "codex": "gpt-6.2-sol",
+  "api_output_tokens": 120000,
+  "codex_output_cap": "Codex CLI provider defaults; no caller-specified cap",
+  "lineage_workers_per_arm": 8,
+  "operator_rng": "arm-paired per-generation and seed streams",
+  "author_access": "text-only",
+  "meta_access": "text-only",
+  "author_output_tokens": 120000,
+  "meta_output_tokens": 120000,
+  "g0_source": "confirmed-120k",
+  "g0_api_output_tokens": 120000,
+  "meta_protocol": {
+    "reasoning_effort": "none",
+    "completion_cap": 120000,
+    "inference_directory": "meta-direct"
+  }
+}

@@ -5,8 +5,10 @@ from __future__ import annotations
 import json
 import os
 from pathlib import Path
+import random
 import subprocess
 import sys
+from threading import Barrier
 import tomllib
 
 import numpy as np
@@ -28,6 +30,7 @@ from rsi_harbor.engine import (
     LLMMetaEvolver,
     LadderModel,
     _should_early_stop,
+    evaluate_task_on_ladder,
     run_evolution,
 )
 from rsi_harbor.gate import run_coupled_gate, run_naive_gate
@@ -37,6 +40,7 @@ from rsi_harbor.runtime import (
     AgentTaskView,
     HarborCLIBackend,
     LocalSandboxBackend,
+    TrialResult,
     parse_harbor_reward_dir,
 )
 from rsi_harbor.task_format import (
@@ -196,8 +200,9 @@ def test_harbor_cli_backend_parses_result_json_and_exceptions(tmp_path: Path):
         'while [ $# -gt 0 ]; do\n'
         '  if [ "$1" = "--jobs-dir" ]; then JOBS_DIR="$2"; shift 2; else shift; fi\n'
         "done\n"
-        'mkdir -p "$JOBS_DIR/trial_001"\n'
-        'cat <<JSON > "$JOBS_DIR/trial_001/result.json"\n'
+        'mkdir -p "$JOBS_DIR/job_001/trial_001"\n'
+        'echo \'{"n_total_trials": 1, "stats": {}}\' > "$JOBS_DIR/job_001/result.json"\n'
+        'cat <<JSON > "$JOBS_DIR/job_001/trial_001/result.json"\n'
         '{"exception_info": null, "verifier_result": {"rewards": {"reward": 1.0}}}\n'
         "JSON\n",
         encoding="utf-8",
@@ -402,7 +407,15 @@ def test_llm_evolver_and_llm_meta_evolver_and_resume_end_to_end(tmp_path: Path):
         )
 
     # Resume to generations=2 reuses G0 & G1 checkpoints without duplicating telemetry!
-    telem_before = len((outdir / "telemetry.jsonl").read_text(encoding="utf-8").splitlines())
+    telemetry = outdir / "telemetry.jsonl"
+    telem_before = len(telemetry.read_text(encoding="utf-8").splitlines())
+    checkpoint = outdir / "g1_eval.json"
+    legacy_checkpoint = json.loads(checkpoint.read_text(encoding="utf-8"))
+    legacy_checkpoint.pop("operator_rng_state")
+    checkpoint.write_text(json.dumps(legacy_checkpoint), encoding="utf-8")
+    with telemetry.open("a", encoding="utf-8") as stream:
+        stream.write(json.dumps({"generation": 2, "partial": True}) + "\n")
+    (outdir / "playbooks" / "playbook_g1.json").unlink()
     summary_g2 = run_evolution(
         dataset_dir=ds,
         outdir=outdir,
@@ -419,6 +432,54 @@ def test_llm_evolver_and_llm_meta_evolver_and_resume_end_to_end(tmp_path: Path):
     assert (outdir / "playbooks" / "playbook_g1.json").is_file()
     assert (outdir / "playbooks" / "meta_diff_g1.md").is_file()
     assert summary_g2["held_out_final_pass_rate"]["strong-heldout"] == 1.0
+    expected_rng = random.Random(1)
+    expected_rng.random()
+    expected_rng.random()
+    actual = json.loads((outdir / "g2_eval.json").read_text(encoding="utf-8"))["operator_rng_state"]
+    assert actual == json.loads(json.dumps(expected_rng.getstate()))
+
+
+def test_parallel_ladder_starts_both_models_and_returns_configured_order(tmp_path: Path):
+    started = Barrier(2)
+
+    class ConcurrentTrials:
+        def run_trial(self, task_dir, agent, model, agent_runner):
+            started.wait(timeout=3)
+            return TrialResult(task_dir.name, agent, model, "test", 1.0, True, 0.0, 0)
+
+    ladder = [LadderModel("qwen", "weak"), LadderModel("deepseek", "weak")]
+    results = evaluate_task_on_ladder(tmp_path, ladder, ConcurrentTrials(), workers=2)
+    assert [row["model"] for row in results] == ["qwen", "deepseek"]
+    assert all(row["passed"] for row in results)
+
+
+def test_parallel_lineage_streams_match_across_arms_and_resume(tmp_path: Path):
+    dataset = tmp_path / "seeds"
+    for spec in ADAPTER_REGISTRY["bird_sql"].build_starter_seeds():
+        materialize_task(spec, dataset)
+    ladder = [LadderModel("weak", "weak"), LadderModel("strong", "strong")]
+
+    def run(arm, out, generations, resume=False):
+        run_evolution(
+            dataset, out, LocalSandboxBackend(), DeterministicMockEvolver(), ladder,
+            EngineConfig(
+                arm=arm, generations=generations, candidates_per_seed=2,
+                adaptive_candidates=False, lineage_workers=2, resume=resume,
+            ),
+            agent_runner=lambda view, workspace, model: {},
+        )
+        telemetry = (out / "telemetry.jsonl").read_text(encoding="utf-8")
+        fields = ("generation", "seed_id", "candidate_idx", "operator")
+        return [tuple(row[key] for key in fields) for row in map(json.loads, telemetry.splitlines())]
+
+    adaptive = run("rsi", tmp_path / "adaptive", 1)
+    frozen_prefix = run("static", tmp_path / "frozen", 1)
+    resumed = run("static", tmp_path / "frozen", 2, resume=True)
+    complete = run("static", tmp_path / "direct", 2)
+    assert len(adaptive) == 4
+    assert adaptive == frozen_prefix == complete[:4]
+    assert resumed == complete
+    assert len(resumed) == 8
 
 
 def test_naive_arm_shadow_coupled_gate_measures_goodhart_cascade(tmp_path: Path):

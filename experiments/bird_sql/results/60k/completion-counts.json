@@ -1,0 +1,92 @@
+[
+  {
+    "model": "deepseek",
+    "deployment": "deepseek-h20",
+    "finish_reason": "length",
+    "unique_completions": 8
+  },
+  {
+    "model": "deepseek",
+    "deployment": "deepseek-h20",
+    "finish_reason": "stop",
+    "unique_completions": 8
+  },
+  {
+    "model": "deepseek",
+    "deployment": "deepseek-sm120-1",
+    "finish_reason": "length",
+    "unique_completions": 4
+  },
+  {
+    "model": "deepseek",
+    "deployment": "deepseek-sm120-1",
+    "finish_reason": "stop",
+    "unique_completions": 16
+  },
+  {
+    "model": "deepseek",
+    "deployment": "deepseek-sm120-2",
+    "finish_reason": "length",
+    "unique_completions": 2
+  },
+  {
+    "model": "deepseek",
+    "deployment": "deepseek-sm120-2",
+    "finish_reason": "stop",
+    "unique_completions": 12
+  },
+  {
+    "model": "qwen",
+    "deployment": "qwen-1",
+    "finish_reason": "length",
+    "unique_completions": 7
+  },
+  {
+    "model": "qwen",
+    "deployment": "qwen-1",
+    "finish_reason": "stop",
+    "unique_completions": 6
+  },
+  {
+    "model": "qwen",
+    "deployment": "qwen-1 budget probe",
+    "finish_reason": "stop",
+    "unique_completions": 2
+  },
+  {
+    "model": "qwen",
+    "deployment": "qwen-2",
+    "finish_reason": "length",
+    "unique_completions": 6
+  },
+  {
+    "model": "qwen",
+    "deployment": "qwen-2",
+    "finish_reason": "stop",
+    "unique_completions": 3
+  },
+  {
+    "model": "qwen",
+    "deployment": "qwen-4",
+    "finish_reason": "length",
+    "unique_completions": 5
+  },
+  {
+    "model": "qwen",
+    "deployment": "qwen-4",
+    "finish_reason": "stop",
+    "unique_completions": 6
+  },
+  {
+    "model": "qwen",
+    "deployment": "qwen-6",
+    "finish_reason": "length",
+    "unique_completions": 8
+  },
+  {
+    "model": "qwen",
+    "deployment": "qwen-6",
+    "finish_reason": "stop",
+    "unique_completions": 7
+  }
+]

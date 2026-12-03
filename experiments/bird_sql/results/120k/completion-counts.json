@@ -1,0 +1,62 @@
+[
+  {
+    "model": "deepseek",
+    "deployment": "deepseek-h20",
+    "finish_reason": "length",
+    "unique_completions": 6
+  },
+  {
+    "model": "deepseek",
+    "deployment": "deepseek-h20",
+    "finish_reason": "stop",
+    "unique_completions": 17
+  },
+  {
+    "model": "deepseek",
+    "deployment": "deepseek-sm120-1",
+    "finish_reason": "length",
+    "unique_completions": 4
+  },
+  {
+    "model": "deepseek",
+    "deployment": "deepseek-sm120-1",
+    "finish_reason": "stop",
+    "unique_completions": 18
+  },
+  {
+    "model": "deepseek",
+    "deployment": "deepseek-sm120-2",
+    "finish_reason": "length",
+    "unique_completions": 3
+  },
+  {
+    "model": "deepseek",
+    "deployment": "deepseek-sm120-2",
+    "finish_reason": "stop",
+    "unique_completions": 15
+  },
+  {
+    "model": "qwen",
+    "deployment": "qwen-2",
+    "finish_reason": "length",
+    "unique_completions": 10
+  },
+  {
+    "model": "qwen",
+    "deployment": "qwen-2",
+    "finish_reason": "stop",
+    "unique_completions": 16
+  },
+  {
+    "model": "qwen",
+    "deployment": "qwen-6",
+    "finish_reason": "length",
+    "unique_completions": 15
+  },
+  {
+    "model": "qwen",
+    "deployment": "qwen-6",
+    "finish_reason": "stop",
+    "unique_completions": 20
+  }
+]

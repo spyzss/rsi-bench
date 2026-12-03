@@ -1,0 +1,66 @@
+{
+  "arm": "perturbation",
+  "seed": 42,
+  "generations": 3,
+  "ladder": [
+    {
+      "model_id": "qwen",
+      "tier": "weak",
+      "agent": "text"
+    },
+    {
+      "model_id": "deepseek",
+      "tier": "weak",
+      "agent": "text"
+    },
+    {
+      "model_id": "codex",
+      "tier": "strong",
+      "agent": "text"
+    }
+  ],
+  "by_generation": {
+    "g0": {
+      "tasks": 8,
+      "scored": 8,
+      "fallbacks": 0,
+      "evolution_success_rate": 1.0,
+      "mean_fitness": 0.2003,
+      "mean_slope": 0.0625,
+      "saturation_rate": 0.875
+    },
+    "g1": {
+      "tasks": 8,
+      "scored": 8,
+      "fallbacks": 0,
+      "evolution_success_rate": 1.0,
+      "mean_fitness": 0.59,
+      "mean_slope": 0.5,
+      "saturation_rate": 0.125,
+      "candidates_evaluated": 11,
+      "gate_yield": 1.0
+    },
+    "g2": {
+      "tasks": 8,
+      "scored": 8,
+      "fallbacks": 0,
+      "evolution_success_rate": 1.0,
+      "mean_fitness": 0.5516,
+      "mean_slope": 0.5,
+      "saturation_rate": 0.125,
+      "candidates_evaluated": 9,
+      "gate_yield": 1.0
+    },
+    "g3": {
+      "tasks": 8,
+      "scored": 8,
+      "fallbacks": 0,
+      "evolution_success_rate": 1.0,
+      "mean_fitness": 0.5449,
+      "mean_slope": 0.5,
+      "saturation_rate": 0.125,
+      "candidates_evaluated": 11,
+      "gate_yield": 0.9091
+    }
+  }
+}

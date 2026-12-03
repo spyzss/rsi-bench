@@ -1,0 +1,302 @@
+[
+  {
+    "arm": "rsi",
+    "task_id": "bird_0004_rsi_g3_c2",
+    "fallback": false,
+    "added_tables": [],
+    "added_views": [],
+    "passed": true,
+    "checks": {
+      "schema_structure": true,
+      "static_anti_cheat": true,
+      "oracle_pass": true,
+      "nop_reject": true,
+      "decoy_reject": true,
+      "parent_reject": true,
+      "determinism_recheck": true
+    }
+  },
+  {
+    "arm": "rsi",
+    "task_id": "bird_100003_rsi_g3_c1",
+    "fallback": false,
+    "added_tables": [],
+    "added_views": [
+      "sat_batch_ledger"
+    ],
+    "passed": true,
+    "checks": {
+      "schema_structure": true,
+      "static_anti_cheat": true,
+      "oracle_pass": true,
+      "nop_reject": true,
+      "decoy_reject": true,
+      "parent_reject": true,
+      "determinism_recheck": true
+    }
+  },
+  {
+    "arm": "rsi",
+    "task_id": "bird_100005_rsi_g3_c2",
+    "fallback": false,
+    "added_tables": [],
+    "added_views": [
+      "pole_credit_events",
+      "pole_credit_state_changes"
+    ],
+    "passed": true,
+    "checks": {
+      "schema_structure": true,
+      "static_anti_cheat": true,
+      "oracle_pass": true,
+      "nop_reject": true,
+      "decoy_reject": true,
+      "parent_reject": true,
+      "determinism_recheck": true
+    }
+  },
+  {
+    "arm": "rsi",
+    "task_id": "bird_100009_rsi_g2_c2",
+    "fallback": true,
+    "added_tables": [],
+    "added_views": [],
+    "passed": true,
+    "checks": {
+      "schema_structure": true,
+      "static_anti_cheat": true,
+      "oracle_pass": true,
+      "nop_reject": true,
+      "decoy_reject": true,
+      "parent_reject": null,
+      "determinism_recheck": true
+    }
+  },
+  {
+    "arm": "rsi",
+    "task_id": "bird_100011_rsi_g3_c1",
+    "fallback": false,
+    "added_tables": [],
+    "added_views": [
+      "publisher_ranked_candidates"
+    ],
+    "passed": true,
+    "checks": {
+      "schema_structure": true,
+      "static_anti_cheat": true,
+      "oracle_pass": true,
+      "nop_reject": true,
+      "decoy_reject": true,
+      "parent_reject": true,
+      "determinism_recheck": true
+    }
+  },
+  {
+    "arm": "rsi",
+    "task_id": "bird_200005_rsi_g2_c1",
+    "fallback": true,
+    "added_tables": [],
+    "added_views": [],
+    "passed": true,
+    "checks": {
+      "schema_structure": true,
+      "static_anti_cheat": true,
+      "oracle_pass": true,
+      "nop_reject": true,
+      "decoy_reject": true,
+      "parent_reject": null,
+      "determinism_recheck": true
+    }
+  },
+  {
+    "arm": "rsi",
+    "task_id": "bird_200009_rsi_g3_c2",
+    "fallback": false,
+    "added_tables": [],
+    "added_views": [
+      "event_funding_credit_revisions",
+      "event_funding_exceptions"
+    ],
+    "passed": true,
+    "checks": {
+      "schema_structure": true,
+      "static_anti_cheat": true,
+      "oracle_pass": true,
+      "nop_reject": true,
+      "decoy_reject": true,
+      "parent_reject": true,
+      "determinism_recheck": true
+    }
+  },
+  {
+    "arm": "rsi",
+    "task_id": "bird_200011_rsi_g3_c1",
+    "fallback": false,
+    "added_tables": [],
+    "added_views": [
+      "patrol_attribute_slots",
+      "patrol_events",
+      "patrol_status_history"
+    ],
+    "passed": true,
+    "checks": {
+      "schema_structure": true,
+      "static_anti_cheat": true,
+      "oracle_pass": true,
+      "nop_reject": true,
+      "decoy_reject": true,
+      "parent_reject": true,
+      "determinism_recheck": true
+    }
+  },
+  {
+    "arm": "static",
+    "task_id": "bird_0004_static_g3_c1",
+    "fallback": false,
+    "added_tables": [],
+    "added_views": [
+      "sat_math_full_cohort_policy"
+    ],
+    "passed": true,
+    "checks": {
+      "schema_structure": true,
+      "static_anti_cheat": true,
+      "oracle_pass": true,
+      "nop_reject": true,
+      "decoy_reject": true,
+      "parent_reject": true,
+      "determinism_recheck": true
+    }
+  },
+  {
+    "arm": "static",
+    "task_id": "bird_100003_static_g3_c1",
+    "fallback": false,
+    "added_tables": [],
+    "added_views": [
+      "sat_district_hold_limits"
+    ],
+    "passed": true,
+    "checks": {
+      "schema_structure": true,
+      "static_anti_cheat": true,
+      "oracle_pass": true,
+      "nop_reject": true,
+      "decoy_reject": true,
+      "parent_reject": true,
+      "determinism_recheck": true
+    }
+  },
+  {
+    "arm": "static",
+    "task_id": "bird_100005_static_g3_c1",
+    "fallback": false,
+    "added_tables": [],
+    "added_views": [
+      "pole_steward_notices"
+    ],
+    "passed": true,
+    "checks": {
+      "schema_structure": true,
+      "static_anti_cheat": true,
+      "oracle_pass": true,
+      "nop_reject": true,
+      "decoy_reject": true,
+      "parent_reject": true,
+      "determinism_recheck": true
+    }
+  },
+  {
+    "arm": "static",
+    "task_id": "bird_100009_static_g3_c1",
+    "fallback": false,
+    "added_tables": [],
+    "added_views": [
+      "audit_recorded_postings"
+    ],
+    "passed": true,
+    "checks": {
+      "schema_structure": true,
+      "static_anti_cheat": true,
+      "oracle_pass": true,
+      "nop_reject": true,
+      "decoy_reject": true,
+      "parent_reject": true,
+      "determinism_recheck": true
+    }
+  },
+  {
+    "arm": "static",
+    "task_id": "bird_100011_static_g3_c1",
+    "fallback": false,
+    "added_tables": [],
+    "added_views": [
+      "publisher_hero_roster"
+    ],
+    "passed": true,
+    "checks": {
+      "schema_structure": true,
+      "static_anti_cheat": true,
+      "oracle_pass": true,
+      "nop_reject": true,
+      "decoy_reject": true,
+      "parent_reject": true,
+      "determinism_recheck": true
+    }
+  },
+  {
+    "arm": "static",
+    "task_id": "bird_200005_static_g3_c2",
+    "fallback": false,
+    "added_tables": [],
+    "added_views": [
+      "classified_driver_finishes"
+    ],
+    "passed": true,
+    "checks": {
+      "schema_structure": true,
+      "static_anti_cheat": true,
+      "oracle_pass": true,
+      "nop_reject": true,
+      "decoy_reject": true,
+      "parent_reject": true,
+      "determinism_recheck": true
+    }
+  },
+  {
+    "arm": "static",
+    "task_id": "bird_200009_static_g3_c2",
+    "fallback": false,
+    "added_tables": [],
+    "added_views": [],
+    "passed": true,
+    "checks": {
+      "schema_structure": true,
+      "static_anti_cheat": true,
+      "oracle_pass": true,
+      "nop_reject": true,
+      "decoy_reject": true,
+      "parent_reject": true,
+      "determinism_recheck": true
+    }
+  },
+  {
+    "arm": "static",
+    "task_id": "bird_200011_static_g3_c2",
+    "fallback": false,
+    "added_tables": [],
+    "added_views": [
+      "preliminary_power_reports"
+    ],
+    "passed": true,
+    "checks": {
+      "schema_structure": true,
+      "static_anti_cheat": true,
+      "oracle_pass": true,
+      "nop_reject": true,
+      "decoy_reject": true,
+      "parent_reject": true,
+      "determinism_recheck": true
+    }
+  }
+]
